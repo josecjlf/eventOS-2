@@ -1,0 +1,106 @@
+START TRANSACTION
+SELECT 10
+SELECT 500
+SELECT 2
+SELECT 4
+SELECT 2500
+SELECT 1
+SELECT 5
+SELECT 2500
+SELECT 2
+SELECT 1000
+SELECT 6
+SELECT 5000
+SELECT 2500
+SELECT 6
+SELECT 1
+SELECT 10
+SELECT 2
+SELECT 500
+SELECT 2000
+SELECT 1500
+CENARIO I1
+CREATE INDEX
+CREATE INDEX
+ consulta | diferencas | resultado 
+----------+------------+-----------
+ A01      |          0 | IGUAL
+ A02      |          0 | IGUAL
+ A03      |          0 | IGUAL
+ A04      |          0 | IGUAL
+ A06      |          0 | IGUAL
+ A08      |          0 | IGUAL
+ A12      |          0 | IGUAL
+ A13      |          0 | IGUAL
+ A16      |          0 | IGUAL
+ A18      |          0 | IGUAL
+ I01      |          0 | IGUAL
+ I03      |          0 | IGUAL
+ I04      |          0 | IGUAL
+ I06      |          0 | IGUAL
+ I09      |          0 | IGUAL
+ I12      |          0 | IGUAL
+ I16      |          0 | IGUAL
+ I17      |          0 | IGUAL
+ I20      |          0 | IGUAL
+ I26      |          0 | IGUAL
+(20 rows)
+
+DROP INDEX
+DROP INDEX
+CENARIO I2
+CREATE INDEX
+ consulta | diferencas | resultado 
+----------+------------+-----------
+ A01      |          0 | IGUAL
+ A02      |          0 | IGUAL
+ A03      |          0 | IGUAL
+ A04      |          0 | IGUAL
+ A06      |          0 | IGUAL
+ A08      |          0 | IGUAL
+ A12      |          0 | IGUAL
+ A13      |          0 | IGUAL
+ A16      |          0 | IGUAL
+ A18      |          0 | IGUAL
+ I01      |          0 | IGUAL
+ I03      |          0 | IGUAL
+ I04      |          0 | IGUAL
+ I06      |          0 | IGUAL
+ I09      |          0 | IGUAL
+ I12      |          0 | IGUAL
+ I16      |          0 | IGUAL
+ I17      |          0 | IGUAL
+ I20      |          0 | IGUAL
+ I26      |          0 | IGUAL
+(20 rows)
+
+DROP INDEX
+CENARIO I3
+CREATE INDEX
+ consulta | diferencas | resultado 
+----------+------------+-----------
+ A01      |          0 | IGUAL
+ A02      |          0 | IGUAL
+ A03      |          0 | IGUAL
+ A04      |          0 | IGUAL
+ A06      |          0 | IGUAL
+ A08      |          0 | IGUAL
+ A12      |          0 | IGUAL
+ A13      |          0 | IGUAL
+ A16      |          0 | IGUAL
+ A18      |          0 | IGUAL
+ I01      |          0 | IGUAL
+ I03      |          0 | IGUAL
+ I04      |          0 | IGUAL
+ I06      |          0 | IGUAL
+ I09      |          0 | IGUAL
+ I12      |          0 | IGUAL
+ I16      |          0 | IGUAL
+ I17      |          0 | IGUAL
+ I20      |          0 | IGUAL
+ I26      |          0 | IGUAL
+(20 rows)
+
+DROP INDEX
+ROLLBACK
+FIM_EQUIVALENCIA_INDICES

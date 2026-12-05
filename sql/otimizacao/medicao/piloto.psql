@@ -1,0 +1,45 @@
+-- PSQL Tool. Usar em B0, antes de medir.
+\set ON_ERROR_STOP on
+SELECT CURRENT_CATALOG='eventos_marco2_bench' AS base_autorizada
+FROM (VALUES (1)) AS controle(n)
+\gset
+\if :base_autorizada
+\else
+    \warn Use uma base descartavel chamada eventos_marco2_bench.
+    \quit
+\endif
+\pset pager off
+\pset format aligned
+\timing off
+START TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY;
+\o evidencias/reexecucao/piloto_b0.log
+\qecho INDICES DO PILOTO B0
+\d public.edicao
+\d public.inscricao
+\qecho PILOTO B0 I06
+EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT v.nome AS evento,e.id_edicao,i.data_inscricao AS dia,COUNT(*) AS total
+FROM public.evento v
+JOIN public.edicao e ON e.id_evento = v.id_evento
+JOIN public.inscricao i ON i.id_edicao = e.id_edicao
+WHERE e.id_edicao=1 AND i.data_inscricao BETWEEN DATE '2022-01-05' AND DATE '2022-01-31'
+GROUP BY v.nome,e.id_edicao,i.data_inscricao
+ORDER BY dia;
+\qecho PILOTO B0 A16
+EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT i.id_participante,v.id_evento,v.nome AS evento,COUNT(DISTINCT EXTRACT(YEAR FROM e.data_inicio)) AS anos,
+       COUNT(CASE WHEN i.situacao='PENDENTE' THEN 1 END) AS pendencias
+FROM public.evento v
+JOIN public.edicao e ON e.id_evento=v.id_evento
+JOIN public.inscricao i ON i.id_edicao=e.id_edicao
+GROUP BY i.id_participante,v.id_evento,v.nome
+HAVING COUNT(DISTINCT EXTRACT(YEAR FROM e.data_inicio))>1
+   AND EXISTS (
+       SELECT 1 FROM public.inscricao ip JOIN public.edicao ep ON ep.id_edicao=ip.id_edicao
+       WHERE ip.id_participante=i.id_participante AND ep.id_evento=v.id_evento AND ip.situacao='PENDENTE'
+   )
+ORDER BY pendencias DESC,v.id_evento,i.id_participante;
+ROLLBACK;
+\qecho FIM_PILOTO
+\o
+\echo Piloto em evidencias/reexecucao/piloto_b0.log

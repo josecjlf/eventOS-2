@@ -1,0 +1,17 @@
+-- Uso interno. Cinco rodadas no lote corrente, numeradas 1 a 20 por cenario.
+SELECT CAST(:lote AS INTEGER)*5-4 AS repeticao FROM (VALUES (1)) AS controle(n)
+\gset
+\ir rodada.psql
+SELECT :repeticao+1 AS repeticao FROM (VALUES (1)) AS controle(n)
+\gset
+\ir rodada.psql
+SELECT :repeticao+1 AS repeticao FROM (VALUES (1)) AS controle(n)
+\gset
+\ir rodada.psql
+SELECT :repeticao+1 AS repeticao FROM (VALUES (1)) AS controle(n)
+\gset
+\ir rodada.psql
+SELECT :repeticao+1 AS repeticao FROM (VALUES (1)) AS controle(n)
+\gset
+\ir rodada.psql
+\qecho FIM_LOTE :cenario :lote

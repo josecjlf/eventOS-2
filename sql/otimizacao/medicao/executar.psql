@@ -1,0 +1,87 @@
+-- Rodar pelo PSQL Tool, a partir da raiz do repositorio.
+-- Parametros obrigatorios: cenario (B0/I1/I2/I3), lote (0 para todos; 1-4 para recuperar),
+-- tentativa (inteiro positivo; aumente ao repetir para preservar o log original).
+\set ON_ERROR_STOP on
+SELECT CURRENT_CATALOG='eventos_marco2_bench' AS base_autorizada
+FROM (VALUES (1)) AS controle(n)
+\gset
+\if :base_autorizada
+\else
+    \warn Use uma base descartavel chamada eventos_marco2_bench.
+    \quit
+\endif
+\if :{?cenario}
+\else
+    \warn Defina cenario: B0, I1, I2 ou I3.
+    \quit
+\endif
+\if :{?lote}
+\else
+    \warn Defina lote: 0 para todos, ou 1 a 4 para repetir um lote.
+    \quit
+\endif
+\if :{?tentativa}
+\else
+    \warn Defina tentativa: 1 na primeira coleta.
+    \quit
+\endif
+
+SELECT :'cenario' IN ('B0','I1','I2','I3')
+       AND CAST(:'lote' AS INTEGER) BETWEEN 0 AND 4
+       AND CAST(:'tentativa' AS INTEGER)>0 AS parametros_validos,
+       :'cenario'='I1' AS criar_i1, :'cenario'='I2' AS criar_i2, :'cenario'='I3' AS criar_i3,
+       CAST(:'lote' AS INTEGER)=0 AS todos,
+       'evidencias/reexecucao/' || :'cenario' || '_lote' ||
+       CAST(CAST(:'lote' AS INTEGER) AS VARCHAR(1)) || '_t' ||
+       CAST(CAST(:'tentativa' AS INTEGER) AS VARCHAR(10)) || '.log' AS arquivo_saida
+FROM (VALUES (1)) AS controle(n)
+\gset
+\if :parametros_validos
+\else
+    \warn Parametros invalidos.
+    \quit
+\endif
+
+\pset pager off
+\pset format aligned
+\timing off
+START TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+\o :arquivo_saida
+\qecho INICIO :cenario BASE :DBNAME USUARIO :USER LOTE :lote TENTATIVA :tentativa
+\qecho INDICES ANTES
+\d public.edicao
+\d public.inscricao
+\if :criar_i1
+    \ir ../indices/i1_criar.sql
+\elif :criar_i2
+    \ir ../indices/i2_criar.sql
+\elif :criar_i3
+    \ir ../indices/i3_criar.sql
+\endif
+\qecho INDICES DO CENARIO :cenario
+\d public.edicao
+\d public.inscricao
+
+-- Uma rodada comum de aquecimento, fora da amostra.
+\set repeticao 0
+\ir rodada.psql
+\if :todos
+    \set lote 1
+    \ir lote.psql
+    \set lote 2
+    \ir lote.psql
+    \set lote 3
+    \ir lote.psql
+    \set lote 4
+    \ir lote.psql
+\else
+    \ir lote.psql
+\endif
+
+ROLLBACK;
+\qecho INDICES APOS REVERSAO
+\d public.edicao
+\d public.inscricao
+\qecho FIM_CENARIO :cenario
+\o
+\echo Log salvo em :arquivo_saida

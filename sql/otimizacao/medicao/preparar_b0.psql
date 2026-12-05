@@ -1,0 +1,22 @@
+-- Executar pelo PSQL Tool, conectado a base descartavel.
+\set ON_ERROR_STOP on
+SELECT CURRENT_CATALOG='eventos_marco2_bench' AS base_autorizada
+FROM (VALUES (1)) AS controle(n)
+\gset
+\if :base_autorizada
+\else
+    \warn Use uma base descartavel chamada eventos_marco2_bench.
+    \quit
+\endif
+\pset pager off
+\o evidencias/reexecucao/preparo_b0.log
+-- Conferir os indices depois da manutencao das cinco tabelas pelo pgAdmin.
+\qecho BASELINE B0
+\d public.evento
+\d public.edicao
+\d public.participante
+\d public.categoria
+\d public.inscricao
+\qecho FIM_PREPARO
+\o
+\echo Confira preparo_b0.log: baseline com os oito indices de PK e UNIQUE.

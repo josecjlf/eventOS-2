@@ -1,0 +1,34 @@
+-- PSQL Tool. Rodar com B0 ativo, sem indices experimentais.
+\set ON_ERROR_STOP on
+SELECT CURRENT_CATALOG='eventos_marco2_bench' AS base_autorizada
+FROM (VALUES (1)) AS controle(n)
+\gset
+\if :base_autorizada
+\else
+    \warn Use uma base descartavel chamada eventos_marco2_bench.
+    \quit
+\endif
+\pset pager off
+\o evidencias/reexecucao/equivalencia_indices.log
+START TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+\ir referencia_b0.sql
+
+\qecho CENARIO I1
+\ir ../../sql/otimizacao/indices/i1_criar.sql
+\ir comparar_com_b0.sql
+\ir ../../sql/otimizacao/indices/i1_remover.sql
+
+\qecho CENARIO I2
+\ir ../../sql/otimizacao/indices/i2_criar.sql
+\ir comparar_com_b0.sql
+\ir ../../sql/otimizacao/indices/i2_remover.sql
+
+\qecho CENARIO I3
+\ir ../../sql/otimizacao/indices/i3_criar.sql
+\ir comparar_com_b0.sql
+\ir ../../sql/otimizacao/indices/i3_remover.sql
+
+ROLLBACK;
+\qecho FIM_EQUIVALENCIA_INDICES
+\o
+\echo Conferir as 60 linhas em evidencias/reexecucao/equivalencia_indices.log

@@ -1,0 +1,6 @@
+/evidencias/reexecucao/*.log
+.env
+.pgpass
+pgpass.conf
+.DS_Store
+Thumbs.db
